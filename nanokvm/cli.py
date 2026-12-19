@@ -200,6 +200,9 @@ def _media(kvm: Any, args: argparse.Namespace) -> int:
 
 
 def _mount(kvm: Any, args: argparse.Namespace) -> int:
+    if args.image == "":
+        # Such as an unset shell variable; the device would take it for no image.
+        raise NanoKVMError("the image name is empty")
     try:
         kvm.mount_media(args.image, cdrom=args.cdrom, force=args.force)
     except NanoKVMNotSupportedError:

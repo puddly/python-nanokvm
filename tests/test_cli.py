@@ -408,6 +408,21 @@ def test_the_image_api_refuses_media_api_options(
     assert error in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("media_api", [True, False])
+def test_mount_refuses_an_empty_image_name(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    media_api: bool,
+) -> None:
+    """An empty name neither mounts the data partition nor unmounts."""
+    monkeypatch.setattr(_FakeKVM, "media_api", media_api)
+
+    assert cli.main(["mount", ""]) == 1
+
+    assert _mounts(_kvm()) == []
+    assert "the image name is empty" in capsys.readouterr().err
+
+
 def test_device_errors_exit_with_a_message(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
